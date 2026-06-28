@@ -21,11 +21,15 @@ rsync -avz root@108.61.89.212:/opt/citibike/citibike.duckdb "/Users/megan/Docume
 ```
 
 ## File structure
-citibike.duckdb - local copy of the full dataset as most recently synced
+`citibike.duckdb` - local copy of the full dataset as most recently synced (not in git)
 
-explore.ipynb - jupyter notebook for querying the dataset
+`explore.ipynb` - jupyter notebook for querying the dataset
 
-collect.py - local copy of data collection script, see below for more info
+`collect.py` - local copy of data collection script, see below for more info
+
+`station_information.csv` - static station metadata (name, location, capacity); pulled once at the start and once at the end of data collection by running `fetch_station_info.py`
+
+`fetch_station_info.py` - script to pull station metadata from the GBFS API and save to `station_information.csv`
 
 ## Data collection (VM)
 
