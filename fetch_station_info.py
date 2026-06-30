@@ -20,7 +20,7 @@ def get_zip_and_borough(lat, lon):
         return None, None
     z = results[0]
     borough = COUNTY_TO_BOROUGH.get(z.county, z.major_city)
-    return z.zipcode, borough
+    return int(z.zipcode) if z.zipcode else None, borough
 
 fields = ["station_id", "name", "short_name", "lat", "lon", "region_id", "capacity", "zipcode", "borough"]
 
