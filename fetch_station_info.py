@@ -15,11 +15,14 @@ COUNTY_TO_BOROUGH = {
 search = SearchEngine()
 
 def get_zip_and_borough(lat, lon):
-    results = search.by_coordinates(lat, lon, radius=0.5, returns=1)
+    results = search.by_coordinates(lat, lon, radius=2.0, returns=1)
     if not results:
         return None, None
     z = results[0]
-    borough = COUNTY_TO_BOROUGH.get(z.county, z.major_city)
+    if z.state == "NJ":
+        borough = "Jersey City" if z.county == "Hudson County" else z.major_city
+    else:
+        borough = COUNTY_TO_BOROUGH.get(z.county, z.major_city)
     return int(z.zipcode) if z.zipcode else None, borough
 
 fields = ["station_id", "name", "short_name", "lat", "lon", "region_id", "capacity", "zipcode", "borough"]
