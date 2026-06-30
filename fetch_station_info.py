@@ -12,15 +12,20 @@ COUNTY_TO_BOROUGH = {
     "Richmond County": "Staten Island",
 }
 
+REGION_TO_BOROUGH = {
+    "70": "Jersey City",
+    "311": "Hoboken",
+}
+
 search = SearchEngine()
 
-def get_zip_and_borough(lat, lon):
+def get_zip_and_borough(lat, lon, region_id=None):
     results = search.by_coordinates(lat, lon, radius=2.0, returns=1)
     if not results:
         return None, None
     z = results[0]
     if z.state == "NJ":
-        borough = "Jersey City" if z.county == "Hudson County" else z.major_city
+        borough = REGION_TO_BOROUGH.get(str(region_id), z.major_city)
     else:
         borough = COUNTY_TO_BOROUGH.get(z.county, z.major_city)
     return int(z.zipcode) if z.zipcode else None, borough
@@ -32,7 +37,7 @@ with open("station_information.csv", "w", newline="") as f:
     w.writeheader()
     for station in stations:
         lat, lon = station.get("lat"), station.get("lon")
-        station["zipcode"], station["borough"] = get_zip_and_borough(lat, lon) if lat and lon else (None, None)
+        station["zipcode"], station["borough"] = get_zip_and_borough(lat, lon, station.get("region_id")) if lat and lon else (None, None)
         w.writerow(station)
 
 print(f"Saved {len(stations)} stations to station_information.csv")
