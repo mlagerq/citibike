@@ -5,12 +5,16 @@ from uszipcode import SearchEngine
 with urllib.request.urlopen("https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json") as r:
     stations = json.load(r)["data"]["stations"]
 
-# Load NY zip code boundaries for accurate point-in-polygon zip lookup
+# Load NY + NJ zip code boundaries for accurate point-in-polygon zip lookup
 print("Loading zip code boundaries...")
-geojson_url = "https://raw.githubusercontent.com/OpenDataDE/State-zip-code-GeoJSON/master/ny_new_york_zip_codes_geo.min.json"
-with urllib.request.urlopen(geojson_url) as r:
-    zip_geojson = json.load(r)
-zip_polygons = [(f["properties"]["ZCTA5CE10"], shape(f["geometry"])) for f in zip_geojson["features"]]
+zip_polygons = []
+for state_url in [
+    "https://raw.githubusercontent.com/OpenDataDE/State-zip-code-GeoJSON/master/ny_new_york_zip_codes_geo.min.json",
+    "https://raw.githubusercontent.com/OpenDataDE/State-zip-code-GeoJSON/master/nj_new_jersey_zip_codes_geo.min.json",
+]:
+    with urllib.request.urlopen(state_url) as r:
+        geojson = json.load(r)
+    zip_polygons += [(f["properties"]["ZCTA5CE10"], shape(f["geometry"])) for f in geojson["features"]]
 
 def get_zipcode(lat, lon):
     pt = Point(lon, lat)
